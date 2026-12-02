@@ -4,11 +4,28 @@
   "description": "Official setsig.com Proof-of-Physical-Presence Node.js & TypeScript SDK",
   "type": "module",
   "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://setsig.com/en/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/setsig/setsig-node.git"
+  },
   "scripts": {
     "build": "tsc",
     "test": "node --test --import tsx test/**/*.test.ts",
