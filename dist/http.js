@@ -16,6 +16,7 @@ export class HttpClient {
         let attempt = 0;
         const headers = {
             "Authorization": `Bearer ${this.apiKey}`,
+            "X-Setsig-Client": "sdk-node/1.0.0",
             "Accept": "application/json",
             "User-Agent": "setsig-node-sdk/1.0.0",
             ...customHeaders,
