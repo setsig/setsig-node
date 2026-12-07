@@ -14,11 +14,12 @@ export class TokensResource {
             bind_to_client_token: input.bindToClientToken,
         };
         const res = await this.http.request("POST", "/v1/tokens/generate", payload);
+        const data = "data" in res && res.data ? res.data : res;
         return {
-            tokenId: res.token_id,
-            qrPayload: res.qr_payload,
-            expiresAt: res.expires_at,
-            ttlRemaining: res.ttl_remaining,
+            tokenId: data.token_id,
+            qrPayload: data.qr_payload,
+            expiresAt: data.expires_at,
+            ttlRemaining: data.ttl_remaining,
         };
     }
 }

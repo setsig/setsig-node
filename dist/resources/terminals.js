@@ -11,7 +11,15 @@ export class TerminalsResource {
             terminal_key: data.terminalKey,
             venue_id: data.venueId,
         };
-        return this.http.request("POST", "/v1/terminals/session", payload);
+        const res = await this.http.request("POST", "/v1/terminals/session", payload);
+        const raw = "data" in res && res.data ? res.data : res;
+        return {
+            status: raw.status ?? "authenticated",
+            terminalSessionToken: raw.terminal_session_token ?? raw.terminalSessionToken ?? "",
+            venueName: raw.venue_name ?? raw.venueName ?? "",
+            totpIntervalSeconds: raw.totp_interval_seconds ?? raw.totpIntervalSeconds ?? 60,
+            scope: raw.scope ?? "tokens:generate_only",
+        };
     }
 }
 //# sourceMappingURL=terminals.js.map

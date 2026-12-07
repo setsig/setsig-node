@@ -46,9 +46,9 @@ export class HttpClient {
 
     const headers: Record<string, string> = {
       "Authorization": `Bearer ${this.apiKey}`,
-      "X-Setsig-Client": "sdk-node/1.0.0",
+      "X-Setsig-Client": "sdk-node/1.0.1",
       "Accept": "application/json",
-      "User-Agent": "setsig-node-sdk/1.0.0",
+      "User-Agent": "setsig-node-sdk/1.0.1",
       ...customHeaders,
     };
 

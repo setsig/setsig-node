@@ -1,5 +1,68 @@
 import type { HttpClient } from "../http.js";
-import type { Venue, CreateVenueInput } from "../types.js";
+import type { Venue, CreateVenueInput, HardwareProfile } from "../types.js";
+
+function mapVenue(raw: Record<string, unknown>): Venue {
+  const venue: Venue = {
+    id: String(raw.id ?? ""),
+    name: String(raw.name ?? ""),
+    latitude: Number(raw.latitude ?? 0),
+    longitude: Number(raw.longitude ?? 0),
+    hardwareProfile: String(raw.hardware_profile ?? raw.hardwareProfile ?? "STANDARD_GPS") as HardwareProfile,
+  };
+
+  const tenantId = raw.tenant_id ?? raw.tenantId;
+  if (typeof tenantId === "string") venue.tenantId = tenantId;
+
+  const externalReference = raw.external_reference ?? raw.externalReference;
+  if (typeof externalReference === "string") venue.externalReference = externalReference;
+
+  const radiusMeters = raw.radius_meters ?? raw.radiusMeters;
+  if (typeof radiusMeters === "number") venue.radiusMeters = radiusMeters;
+
+  const altitudeMeters = raw.altitude_meters ?? raw.altitudeMeters;
+  if (typeof altitudeMeters === "number") venue.altitudeMeters = altitudeMeters;
+
+  const hardwareConfig = raw.hardware_config ?? raw.hardwareConfig;
+  if (hardwareConfig && typeof hardwareConfig === "object") {
+    venue.hardwareConfig = hardwareConfig as Record<string, unknown>;
+  }
+
+  const bleBeaconUuid = raw.ble_beacon_uuid ?? raw.bleBeaconUuid;
+  if (typeof bleBeaconUuid === "string") venue.bleBeaconUuid = bleBeaconUuid;
+
+  if (raw.status === "ACTIVE" || raw.status === "INACTIVE") {
+    venue.status = raw.status;
+  }
+
+  const totpIntervalSeconds = raw.totp_interval_seconds ?? raw.totpIntervalSeconds;
+  if (typeof totpIntervalSeconds === "number") venue.totpIntervalSeconds = totpIntervalSeconds;
+
+  const secretKeyPreview = raw.secret_key_preview ?? raw.secretKeyPreview;
+  if (typeof secretKeyPreview === "string") venue.secretKeyPreview = secretKeyPreview;
+
+  const requireVisualProof = raw.require_visual_proof ?? raw.requireVisualProof;
+  if (typeof requireVisualProof === "boolean") venue.requireVisualProof = requireVisualProof;
+
+  const visualProofPrompt = raw.visual_proof_prompt ?? raw.visualProofPrompt;
+  if (typeof visualProofPrompt === "string") venue.visualProofPrompt = visualProofPrompt;
+
+  const countryCode = raw.country_code ?? raw.countryCode;
+  if (typeof countryCode === "string") venue.countryCode = countryCode;
+
+  const isArchived = raw.is_archived ?? raw.isArchived;
+  if (typeof isArchived === "boolean") venue.isArchived = isArchived;
+
+  const activeSessionsCount = raw.active_sessions_count ?? raw.activeSessionsCount;
+  if (typeof activeSessionsCount === "number") venue.activeSessionsCount = activeSessionsCount;
+
+  const createdAt = raw.created_at ?? raw.createdAt;
+  if (typeof createdAt === "string") venue.createdAt = createdAt;
+
+  const updatedAt = raw.updated_at ?? raw.updatedAt;
+  if (typeof updatedAt === "string") venue.updatedAt = updatedAt;
+
+  return venue;
+}
 
 export class VenuesResource {
   constructor(private readonly http: HttpClient) {}
@@ -13,16 +76,18 @@ export class VenuesResource {
     if (params?.hardwareProfile) query.set("hardware_profile", params.hardwareProfile);
 
     const path = `/v1/venues${query.toString() ? `?${query.toString()}` : ""}`;
-    const res = await this.http.request<{ data: Venue[] }>("GET", path);
-    return res.data;
+    const res = await this.http.request<{ data?: Array<Record<string, unknown>> } | Array<Record<string, unknown>>>("GET", path);
+    const items = Array.isArray(res) ? res : (res.data ?? []);
+    return items.map(mapVenue);
   }
 
   /**
    * Retrieves single venue details and active telemetry profile.
    */
   public async get(id: string): Promise<Venue> {
-    const res = await this.http.request<{ data: Venue }>("GET", `/v1/venues/${id}`);
-    return res.data;
+    const res = await this.http.request<{ data?: Record<string, unknown> } & Record<string, unknown>>("GET", `/v1/venues/${id}`);
+    const raw = res.data && typeof res.data === "object" ? res.data : res;
+    return mapVenue(raw);
   }
 
   /**
@@ -51,24 +116,28 @@ export class VenuesResource {
       country_code: data.countryCode,
     };
 
-    const res = await this.http.request<{ data: Venue }>("POST", "/v1/venues", payload);
-    return res.data;
+    const res = await this.http.request<{ data?: Record<string, unknown> } & Record<string, unknown>>("POST", "/v1/venues", payload);
+    const raw = res.data && typeof res.data === "object" ? res.data : res;
+    return mapVenue(raw);
   }
 
   /**
    * Rotates venue's TOTP secret key, instantly invalidating cached kiosk seeds.
    */
   public async rotateSecret(id: string): Promise<{ newSecretPreview: string }> {
-    const res = await this.http.request<{
-      data: {
-        venue_id: string;
-        new_secret_preview: string;
-        rotated_at: string;
-      };
-    }>("POST", `/v1/venues/${id}/rotate-secret`);
+    interface RawRotate {
+      venue_id?: string;
+      new_secret_preview?: string;
+      rotated_at?: string;
+    }
+    const res = await this.http.request<RawRotate | { data: RawRotate }>(
+      "POST",
+      `/v1/venues/${id}/rotate-secret`
+    );
+    const raw = "data" in res && res.data ? res.data : (res as RawRotate);
 
     return {
-      newSecretPreview: res.data.new_secret_preview,
+      newSecretPreview: raw.new_secret_preview ?? "",
     };
   }
 

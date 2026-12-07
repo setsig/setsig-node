@@ -203,11 +203,17 @@ export interface LedgerTransactionItem {
 }
 
 export interface WebhookSessionData {
+  status?: string;
   sessionId: string;
   clientToken: string;
+  externalReference?: string;
   userRef: string;
   venueId: string;
+  distanceMeters?: number;
   weightKg?: number;
+  visualProofSha256?: string;
+  attestationStatus?: string;
+  verifiedAt?: string;
   proofSignature: string;
 }
 

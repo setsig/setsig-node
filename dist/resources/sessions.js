@@ -36,7 +36,8 @@ export class SessionsResource {
                 }
                 : undefined,
         };
-        const res = await this.http.request("POST", "/v1/sessions/verify", payload);
+        const rawRes = await this.http.request("POST", "/v1/sessions/verify", payload);
+        const res = "data" in rawRes && rawRes.data ? rawRes.data : rawRes;
         const result = {
             status: res.status,
             sessionId: res.session_id,
@@ -76,7 +77,8 @@ export class SessionsResource {
             client_token: input.clientToken,
             content_type: input.contentType,
         };
-        const res = await this.http.request("POST", "/v1/sessions/verify-intent", payload);
+        const rawRes = await this.http.request("POST", "/v1/sessions/verify-intent", payload);
+        const res = "data" in rawRes && rawRes.data ? rawRes.data : rawRes;
         return {
             sessionId: res.session_id,
             uploadUrl: res.upload_url,
