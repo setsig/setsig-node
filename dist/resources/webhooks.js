@@ -27,7 +27,48 @@ export class WebhooksResource {
             ? rawBody.toString("utf-8")
             : rawBody;
         try {
-            return JSON.parse(jsonString);
+            const raw = JSON.parse(jsonString);
+            const rawData = (raw.data && typeof raw.data === "object" ? raw.data : {});
+            const sessionData = {
+                sessionId: String(rawData.session_id ?? rawData.sessionId ?? ""),
+                clientToken: String(rawData.client_token ?? rawData.clientToken ?? ""),
+                userRef: String(rawData.user_ref ?? rawData.userRef ?? ""),
+                venueId: String(rawData.venue_id ?? rawData.venueId ?? ""),
+                proofSignature: String(rawData.proof_signature ?? rawData.proofSignature ?? ""),
+            };
+            if (typeof rawData.status === "string") {
+                sessionData.status = rawData.status;
+            }
+            const externalRef = rawData.external_reference ?? rawData.externalReference;
+            if (typeof externalRef === "string") {
+                sessionData.externalReference = externalRef;
+            }
+            const distance = rawData.distance_meters ?? rawData.distanceMeters;
+            if (typeof distance === "number") {
+                sessionData.distanceMeters = distance;
+            }
+            const weight = rawData.weight_kg ?? rawData.weightKg;
+            if (typeof weight === "number") {
+                sessionData.weightKg = weight;
+            }
+            const visualProofSha = rawData.visual_proof_sha256 ?? rawData.visualProofSha256;
+            if (typeof visualProofSha === "string") {
+                sessionData.visualProofSha256 = visualProofSha;
+            }
+            const attestationStatus = rawData.attestation_status ?? rawData.attestationStatus;
+            if (typeof attestationStatus === "string") {
+                sessionData.attestationStatus = attestationStatus;
+            }
+            const verifiedAt = rawData.verified_at ?? rawData.verifiedAt;
+            if (typeof verifiedAt === "string") {
+                sessionData.verifiedAt = verifiedAt;
+            }
+            return {
+                event: String(raw.event ?? ""),
+                timestamp: String(raw.timestamp ?? ""),
+                tenantId: String(raw.tenant_id ?? raw.tenantId ?? ""),
+                data: sessionData,
+            };
         }
         catch (err) {
             throw new InvalidSignatureError("Failed to parse webhook JSON payload", err);

@@ -43,7 +43,7 @@ export class SessionsResource {
         : undefined,
     };
 
-    const res = await this.http.request<{
+    interface RawVerifyResponse {
       status: "verified" | "rejected";
       session_id: string;
       verification: {
@@ -64,7 +64,14 @@ export class SessionsResource {
         signature: string;
         ntp_timestamp: string;
       };
-    }>("POST", "/v1/sessions/verify", payload);
+    }
+
+    const rawRes = await this.http.request<RawVerifyResponse | { data: RawVerifyResponse }>(
+      "POST",
+      "/v1/sessions/verify",
+      payload
+    );
+    const res = "data" in rawRes && rawRes.data ? rawRes.data : (rawRes as RawVerifyResponse);
 
     const result: VerifySessionResponse = {
       status: res.status,
@@ -109,12 +116,19 @@ export class SessionsResource {
       content_type: input.contentType,
     };
 
-    const res = await this.http.request<{
+    interface RawVerifyIntentResponse {
       session_id: string;
       upload_url: string;
       storage_key: string;
       expires_in_seconds: number;
-    }>("POST", "/v1/sessions/verify-intent", payload);
+    }
+
+    const rawRes = await this.http.request<RawVerifyIntentResponse | { data: RawVerifyIntentResponse }>(
+      "POST",
+      "/v1/sessions/verify-intent",
+      payload
+    );
+    const res = "data" in rawRes && rawRes.data ? rawRes.data : (rawRes as RawVerifyIntentResponse);
 
     return {
       sessionId: res.session_id,
